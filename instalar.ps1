@@ -177,7 +177,8 @@ function RepararVisualCppWin7AposCrystal {
 function ObterProcessosTek {
     $ProcessosProtegidos = @(
         "TekFarmaInstaller",
-        "TekSoftwareSuporte"
+        "TekSoftwareSuporte",
+        "TekSuporte-Cliente"
     )
 
     @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
