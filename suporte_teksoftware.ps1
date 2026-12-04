@@ -44,7 +44,27 @@ function LogMsg {
     param([string]$Texto)
 
     $Linha = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') - $Texto"
-    Add-Content -Path $Log -Value $Linha
+    # Grava com compartilhamento e novas tentativas: antivirus/indexador podem
+    # segurar o arquivo por instantes e Add-Content falhava com "O fluxo nao era
+    # legivel", abortando a instalacao. Falha de log nunca deve parar o processo.
+    for ($TentativaLog = 1; $TentativaLog -le 5; $TentativaLog++) {
+        try {
+            $FluxoLog = New-Object System.IO.FileStream($Log, [System.IO.FileMode]::Append, [System.IO.FileAccess]::Write, [System.IO.FileShare]::ReadWrite)
+            try {
+                $BytesLog = [System.Text.Encoding]::Default.GetBytes($Linha + "`r`n")
+                $FluxoLog.Write($BytesLog, 0, $BytesLog.Length)
+            }
+            finally {
+                $FluxoLog.Dispose()
+            }
+            break
+        }
+        catch {
+            if ($TentativaLog -lt 5) {
+                Start-Sleep -Milliseconds 200
+            }
+        }
+    }
     Write-Host $Linha
 }
 
@@ -3601,7 +3621,27 @@ function LogFinal {
     param([string]$Texto)
 
     $Linha = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') - $Texto"
-    Add-Content -Path $Log -Value $Linha
+    # Grava com compartilhamento e novas tentativas: antivirus/indexador podem
+    # segurar o arquivo por instantes e Add-Content falhava com "O fluxo nao era
+    # legivel", abortando a instalacao. Falha de log nunca deve parar o processo.
+    for ($TentativaLog = 1; $TentativaLog -le 5; $TentativaLog++) {
+        try {
+            $FluxoLog = New-Object System.IO.FileStream($Log, [System.IO.FileMode]::Append, [System.IO.FileAccess]::Write, [System.IO.FileShare]::ReadWrite)
+            try {
+                $BytesLog = [System.Text.Encoding]::Default.GetBytes($Linha + "`r`n")
+                $FluxoLog.Write($BytesLog, 0, $BytesLog.Length)
+            }
+            finally {
+                $FluxoLog.Dispose()
+            }
+            break
+        }
+        catch {
+            if ($TentativaLog -lt 5) {
+                Start-Sleep -Milliseconds 200
+            }
+        }
+    }
 }
 
 function RemoverTarefasAgendadas {
